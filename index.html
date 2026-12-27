@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TruthTrace</title>
+<style>
+:root{color-scheme:light dark}body{font:15px/1.45 system-ui,sans-serif;max-width:760px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0}textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}button{font:inherit;padding:5px 12px}
+section{border-top:2px solid;margin-top:18px;padding-top:8px}h2{font-size:16px;margin:0}
+.e{border-left:4px solid #888;padding-left:8px;margin:10px 0}.supports{border-color:#1a7f37}.contradicts{border-color:#c62828}
+</style>
+<h1>TruthTrace</h1><p>Paste a forwarded health message in Nepali or English. This is not medical advice.</p>
+<textarea id="t" rows="5"></textarea><button id="b">Check message</button><div id="out" aria-live="polite"></div>
+<script>
+const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n};
+b.onclick=async()=>{b.disabled=true;out.textContent="Checking. This can take a minute.";
+try{const r=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t.value})});
+if(!r.ok)throw Error(r.status==422?"Enter 5 to 3,000 characters.":(await r.json()).detail);
+const {results}=await r.json();out.textContent=results.length?"":"No checkable health claim found.";
+for(const c of results){const s=el("section","",out);el("h2",c.verdict+": "+c.claim,s);
+el("p",c.searched+" abstracts examined, "+c.evidence.length+" counted.",s);
+for(const e of c.evidence){const d=el("div","",s,"e "+e.stance);el("b",e.stance,d);el("div","“"+e.quote+"”",d);
+const a=el("a",e.title+" ("+e.year+")",d);a.href=e.url;a.target="_blank"}
+const first=c.evidence[0],copy=el("button","Copy reply",s);
+copy.onclick=async()=>{await navigator.clipboard.writeText(c.verdict+": "+c.claim+(first?"\n“"+first.quote+"”\n"+first.url:""));copy.textContent="Copied"}}
+}catch(e){out.textContent=e.message}b.disabled=false};
+</script>
