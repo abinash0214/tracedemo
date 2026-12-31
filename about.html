@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b19">
+  <title>How it works — TruthTrace</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #176b59;
+      --border: color-mix(in srgb, CanvasText 14%, transparent);
+      --muted: color-mix(in srgb, CanvasText 65%, transparent);
+      --surface: color-mix(in srgb, Canvas 96%, var(--accent));
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 22px 64px;
+      color: CanvasText;
+      background:
+        radial-gradient(ellipse at 10% 0, color-mix(in srgb, var(--accent) 18%, transparent), transparent 36%),
+        Canvas;
+      font: 15px/1.65 system-ui, sans-serif;
+    }
+    a { color: var(--accent); font-weight: 650; }
+    a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 3px; }
+    .back { display: inline-block; margin-bottom: 22px; text-decoration: none; }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; }
+    h2 { margin: 26px 0 8px; font-size: 18px; }
+    p { margin: 8px 0; }
+    .intro, .muted { color: var(--muted); }
+    .steps { display: grid; gap: 12px; margin: 22px 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li, .note {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+      background: var(--surface);
+    }
+    .steps li { counter-increment: step; }
+    .steps li::before {
+      content: counter(step);
+      display: inline-grid;
+      width: 25px;
+      height: 25px;
+      margin-right: 8px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .steps strong { font-size: 15px; }
+    .note { margin-top: 14px; }
+    @media (max-width: 520px) { body { padding: 24px 14px 44px; } }
+  </style>
+</head>
+<body>
+  <a class="back" href="/">← Back to the checker</a>
+  <main>
+    <h1>How TruthTrace works</h1>
+    <p class="intro">A quick guide to what the checker searches, what its graph means, and where scholarly evidence has limits.</p>
+
+    <ol class="steps">
+      <li><strong>Find claims.</strong> Gemini extracts up to three checkable factual claims from any topic and translates them into English for research search. Opinions and non-falsifiable statements are skipped.</li>
+      <li><strong>Search scholarly research.</strong> The app searches OpenAlex for scholarly articles and reviews with abstracts, then ranks up to 50 results by similarity and examines the top five.</li>
+      <li><strong>Check each passage.</strong> Gemini judges whether an abstract supports, contradicts, or does not address the claim. Evidence is counted only when its quoted text can be found in that abstract; case, Unicode, and whitespace differences are normalized.</li>
+      <li><strong>Summarize the evidence.</strong> The verdict combines counted supporting and contradicting passages. The graph shows their counts—not effect sizes, study quality, or certainty.</li>
+    </ol>
+
+    <h2>What the verdicts mean</h2>
+    <ul>
+      <li><strong>Supported:</strong> at least one counted passage supports the claim, with no counted contradiction.</li>
+      <li><strong>Contradicted:</strong> at least one counted passage contradicts the claim, with no counted support.</li>
+      <li><strong>Mixed:</strong> counted passages support and contradict the claim.</li>
+      <li><strong>Insufficient evidence:</strong> no supporting or contradicting passage passed the checks.</li>
+    </ul>
+    <p class="muted">These are summaries of the passages found—not proof that a claim is true or false. A lack of counted evidence does not mean a claim is false.</p>
+
+    <h2>Coverage, limitations, and privacy</h2>
+    <div class="note">
+      <p>Claims can come from any subject, but evidence search is limited to scholarly articles and reviews with abstracts indexed by OpenAlex. Many everyday facts, breaking news, and some historical or local claims may not have a suitable scholarly source. The checker can miss research or misinterpret an abstract.</p>
+      <p>Your message is sent to the configured Gemini API for claim extraction. The resulting research query is sent to OpenAlex. Avoid including personal or identifying information.</p>
+      <p><strong>TruthTrace is not professional advice.</strong> Verify important findings with original sources and qualified experts.</p>
+    </div>
+  </main>
+</body>
+</html>
