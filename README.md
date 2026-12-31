@@ -7,15 +7,3 @@ Search is limited to scholarly abstracts, so everyday facts and breaking news ma
 ## Run locally
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-export GEMINI_API_KEY="your-key"
-# Optional: improves OpenAlex API access
-export OPENALEX_API_KEY="your-key"
-
-python -m uvicorn main:app --reload --port 8001
-```
-
-Open http://127.0.0.1:8001. Keep API keys out of source files and Git.
