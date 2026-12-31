@@ -1,14 +1,39 @@
 import re
+import unicodedata
+from collections.abc import Iterable
+from typing import Literal
 
-def norm(s):
-    return re.sub(r"\s+", " ", s).strip().lower()
 
-def quote_ok(quote, text):
-    return len(quote) > 20 and norm(quote) in norm(text)
+Stance = Literal["supports", "contradicts", "unaddressed"]
+VALID_STANCES = {"supports", "contradicts", "unaddressed"}
+MIN_QUOTE_LENGTH = 21
 
-def verdict(stances):
-    s, c = "supports" in stances, "contradicts" in stances
-    if s and c: return "Mixed"
-    if s: return "Supported"
-    if c: return "Contradicted"
+
+def _normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def quote_ok(quote: str, text: str) -> bool:
+    normalized_quote = _normalize(quote)
+    return (
+        len(normalized_quote) >= MIN_QUOTE_LENGTH
+        and normalized_quote in _normalize(text)
+    )
+
+
+def verdict(stances: Iterable[Stance]) -> str:
+    observed = set(stances)
+    unknown = observed - VALID_STANCES
+    if unknown:
+        raise ValueError(f"Unknown stance(s): {', '.join(sorted(unknown))}")
+
+    supports = "supports" in observed
+    contradicts = "contradicts" in observed
+    if supports and contradicts:
+        return "Mixed"
+    if supports:
+        return "Supported"
+    if contradicts:
+        return "Contradicted"
     return "Insufficient evidence"
